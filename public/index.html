@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DEADLOCK Tournament</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --beige-light: #f5f0e6;
+            --beige: #e8ddcf;
+            --beige-dark: #d6c5b0;
+            --brown-light: #b49a7b;
+            --brown: #8b6f4c;
+            --brown-dark: #634832;
+            --brown-deep: #4a3725;
+            --shadow: rgba(74, 55, 37, 0.25);
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--beige-dark), var(--brown-light));
+            min-height: 100vh;
+        }
+
+        /* Контейнер входа */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .glass-card {
+            background: rgba(245, 240, 230, 0.3);
+            backdrop-filter: blur(16px);
+            border-radius: 48px 16px 48px 16px;
+            border: 1px solid rgba(180, 154, 123, 0.3);
+            padding: 3rem 2.5rem;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 25px 60px -15px var(--shadow);
+        }
+
+        .glass-card h2 {
+            font-size: 2.5rem;
+            text-align: center;
+            color: var(--brown-deep);
+            margin-bottom: 1rem;
+        }
+
+        .glass-card .sub {
+            text-align: center;
+            color: var(--brown-dark);
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--brown-light);
+            padding-bottom: 1rem;
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 0.8rem;
+            background: transparent;
+            border: none;
+            color: var(--brown-dark);
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .auth-tab.active {
+            background: var(--brown);
+            color: white;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--brown-dark);
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid var(--brown-light);
+            border-radius: 50px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .input-group input:focus {
+            border-color: var(--brown);
+            background: white;
+        }
+
+        .register-btn {
+            width: 100%;
+            padding: 1rem;
+            background: var(--brown);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .register-btn:hover {
+            background: var(--brown-dark);
+            transform: translateY(-2px);
+        }
+
+        .divider {
+            text-align: center;
+            margin: 1.5rem 0;
+            color: var(--brown-dark);
+        }
+
+        .social-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .social-btn {
+            flex: 1;
+            padding: 0.8rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .social-btn.google { background: #db4437; }
+        .social-btn.discord { background: #5865f2; }
+        .social-btn.steam { background: #171a21; }
+
+        .social-btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+        }
+
+        .footer-links a {
+            color: var(--brown-dark);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .footer-links a:hover {
+            color: var(--brown-deep);
+        }
+
+        /* Верхняя панель */
+        .top-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background: var(--brown);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+            z-index: 100;
+            box-shadow: 0 2px 10px var(--shadow);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            color: var(--beige-light);
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .logo i {
+            font-size: 2rem;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .user-avatar-small {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            overflow: hidden;
+        }
+
+        .user-avatar-small img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Дашборд */
+        .dashboard {
+            display: flex;
+            margin-top: 70px;
+            min-height: calc(100vh - 70px);
+        }
+
+        .sidebar {
+            width: 280px;
+            background: var(--brown);
+            color: var(--beige-light);
+            padding: 2rem 0;
+        }
+
+        .profile-header {
+            text-align: center;
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            margin-bottom: 2rem;
+        }
+
+        .avatar-container {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 1rem;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--beige-light);
+        }
+
+        .avatar-overlay {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: var(--brown-dark);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            color: var(--beige-light);
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: var(--brown-dark);
+            padding-left: 2rem;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            background: var(--beige);
+            overflow-y: auto;
+        }
+
+        /* Карточки */
+        .tournaments-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .tournament-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px var(--shadow);
+            transition: all 0.3s;
+        }
+
+        .tournament-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px var(--shadow);
+        }
+
+        .tournament-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .tournament-header i {
+            font-size: 2rem;
+            color: var(--brown);
+        }
+
+        .tournament-header h3 {
+            flex: 1;
+            color: var(--brown-deep);
+        }
+
+        .status-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .status-badge.active { background: #4caf50; color: white; }
+        .status-badge.upcoming { background: #ff9800; color: white; }
+        .status-badge.finished { background: #9e9e9e; color: white; }
+        .status-badge.online { background: #4caf50; color: white; }
+        .status-badge.offline { background: #9e9e9e; color: white; }
+
+        .tournament-details p {
+            margin: 0.5rem 0;
+            color: var(--brown-dark);
+        }
+
+        .tournament-details i {
+            width: 20px;
+            color: var(--brown);
+        }
+
+        .tournament-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .tournament-btn {
+            flex: 1;
+            padding: 0.5rem;
+            background: var(--brown);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .tournament-btn.delete {
+            background: #dc3545;
+        }
+
+        .add-btn {
+            background: var(--brown);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .admin-table {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .admin-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .admin-table th {
+            background: var(--brown);
+            color: white;
+            padding: 1rem;
+            text-align: left;
+        }
+
+        .admin-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--beige-dark);
+        }
+
+        .action-btn {
+            padding: 0.3rem 0.6rem;
+            background: var(--brown);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 0 0.2rem;
+        }
+
+        .bracket-container {
+            display: flex;
+            gap: 2rem;
+            overflow-x: auto;
+            padding: 1rem 0;
+        }
+
+        .bracket-round {
+            min-width: 280px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 20px;
+            padding: 1rem;
+        }
+
+        .bracket-match {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .bracket-teams {
+            display: flex;
+            justify-content: space-between;
+            margin: 0.5rem 0;
+        }
+
+        .bracket-score {
+            padding: 0.2rem 0.5rem;
+            background: var(--brown);
+            color: white;
+            border-radius: 10px;
+        }
+
+        .profile-edit-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .avatar-large {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 2rem;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .avatar-large img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--brown);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--brown-dark);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid var(--brown-light);
+            border-radius: 10px;
+        }
+
+        .save-profile-btn {
+            width: 100%;
+            padding: 1rem;
+            background: var(--brown);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            padding: 0.8rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .modal-buttons button:first-child {
+            background: var(--brown);
+            color: white;
+        }
+
+        .modal-buttons button:last-child {
+            background: #6c757d;
+            color: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--brown-deep);
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+
+    <script>
+        // API BASE URL
+        const API_URL = '';
+
+        // Состояние
+        let currentUser = null;
+        let token = null;
+        let currentTab = 'tournaments';
+
+        // DOM элементы
+        let app;
+
+        // Инициализация
+        function init() {
+            app = document.getElementById('app');
+            checkAuth();
+        }
+
+        // Проверка авторизации
+        async function checkAuth() {
+            token = localStorage.getItem('token');
+            if (token) {
+                try {
+                    const userData = localStorage.getItem('user');
+                    if (userData) {
+                        currentUser = JSON.parse(userData);
+                        showMainApp();
+                        return;
+                    }
+                } catch(e) {}
+            }
+            showLoginPage();
+        }
+
+        // Показать страницу входа
+        function showLoginPage() {
+            app.innerHTML = `
+                <div class="login-container">
+                    <div class="glass-card">
+                        <h2>DEADLOCK</h2>
+                        <div class="sub">вход в систему турниров</div>
+                        
+                        <div class="auth-tabs">
+                            <button class="auth-tab active" onclick="switchTab('login')">Вход</button>
+                            <button class="auth-tab" onclick="switchTab('register')">Регистрация</button>
+                        </div>
+                        
+                        <div id="loginForm" class="auth-form active">
+                            <div class="input-group">
+                                <i class="fas fa-user"></i>
+                                <input type="text" id="loginUsername" placeholder="Имя пользователя">
+                            </div>
+                            <div class="input-group">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" id="loginPassword" placeholder="Пароль">
+                            </div>
+                            <button class="register-btn" onclick="login()">Войти</button>
+                        </div>
+                        
+                        <div id="registerForm" class="auth-form">
+                            <div class="input-group">
+                                <i class="fas fa-user"></i>
+                                <input type="text" id="regUsername" placeholder="Имя пользователя">
+                            </div>
+                            <div class="input-group">
+                                <i class="fas fa-envelope"></i>
+                                <input type="email" id="regEmail" placeholder="Email">
+                            </div>
+                            <div class="input-group">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" id="regPassword" placeholder="Пароль">
+                            </div>
+                            <div class="input-group">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" id="regConfirmPassword" placeholder="Подтвердите пароль">
+                            </div>
+                            <button class="register-btn" onclick="register()">Зарегистрироваться</button>
+                        </div>
+                        
+                        <div class="divider"><span>или</span></div>
+                        
+                        <div class="social-buttons">
+                            <button class="social-btn google" onclick="socialLogin('google')"><i class="fab fa-google"></i> Google</button>
+                            <button class="social-btn discord" onclick="socialLogin('discord')"><i class="fab fa-discord"></i> Discord</button>
+                            <button class="social-btn steam" onclick="socialLogin('steam')"><i class="fab fa-steam"></i> Steam</button>
+                        </div>
+                        
+                        <div class="footer-links">
+                            <a onclick="adminFill()">админ</a>
+                            <a onclick="guestLogin()">гостевой</a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Показать основное приложение
+        function showMainApp() {
+            app.innerHTML = `
+                <div class="top-bar">
+                    <div class="logo" onclick="loadDashboard()">
+                        <i class="fas fa-trophy"></i>
+                        <span>DEADLOCK</span>
+                    </div>
+                    <div class="user-profile" onclick="showProfile()">
+                        <span class="user-nickname">${currentUser?.username || 'Игрок'}</span>
+                        <div class="user-avatar-small">
+                            <img src="${currentUser?.avatar || 'https://ui-avatars.com/api/?background=8b6f4c&color=fff&size=40&bold=true&name=' + (currentUser?.username?.charAt(0) || 'U')}" alt="avatar">
+                        </div>
+                    </div>
+                </div>
+                <div class="dashboard">
+                    <div class="sidebar">
+                        <div class="profile-header">
+                            <div class="avatar-container" onclick="openAvatarModal()">
+                                <img src="${currentUser?.avatar || 'https://ui-avatars.com/api/?background=8b6f4c&color=fff&size=100&bold=true&name=' + (currentUser?.username?.charAt(0) || 'U')}" class="avatar">
+                                <div class="avatar-overlay"><i class="fas fa-camera"></i></div>
+                            </div>
+                            <h3>${currentUser?.username || 'Игрок'}</h3>
+                            <p>${currentUser?.email || ''}</p>
+                        </div>
+                        <nav class="sidebar-nav">
+                            <a class="nav-link ${currentTab === 'tournaments' ? 'active' : ''}" onclick="loadTournaments()"><i class="fas fa-trophy"></i> Турниры</a>
+                            <a class="nav-link ${currentTab === 'matches' ? 'active' : ''}" onclick="loadMatches()"><i class="fas fa-crosshairs"></i> Матчи</a>
+                            <a class="nav-link ${currentTab === 'bracket' ? 'active' : ''}" onclick="loadBracket()"><i class="fas fa-diagram-project"></i> Сетка</a>
+                            <a class="nav-link ${currentTab === 'players' ? 'active' : ''}" onclick="loadPlayers()"><i class="fas fa-users"></i> Игроки</a>
+                            <a class="nav-link ${currentTab === 'profile' ? 'active' : ''}" onclick="showProfile()"><i class="fas fa-user-cog"></i> Мой профиль</a>
+                            ${currentUser?.role === 'admin' ? `<a class="nav-link" onclick="showAdminPanel()"><i class="fas fa-crown"></i> Админ-панель</a>` : ''}
+                        </nav>
+                        <button class="tournament-btn" onclick="logout()" style="margin: 1rem; background: #dc3545;">Выйти</button>
+                    </div>
+                    <div class="main-content" id="mainContent">
+                        <div style="text-align: center; padding: 3rem;">Загрузка...</div>
+                    </div>
+                </div>
+            `;
+            loadTournaments();
+        }
+
+        // Загрузка турниров
+        async function loadTournaments() {
+            currentTab = 'tournaments';
+            try {
+                const response = await fetch('/api/tournaments');
+                const tournaments = await response.json();
+                
+                const content = document.getElementById('mainContent');
+                content.innerHTML = `
+                    <h2>Турниры по DEADLOCK</h2>
+                    ${tournaments.length === 0 ? '<div style="text-align:center; padding:3rem;">Нет турниров</div>' : `
+                        <div class="tournaments-grid">
+                            ${tournaments.map(t => `
+                                <div class="tournament-card">
+                                    <div class="tournament-header">
+                                        <i class="fas fa-trophy"></i>
+                                        <h3>${t.name}</h3>
+                                        <span class="status-badge ${t.status}">${t.status === 'active' ? 'Активен' : t.status === 'upcoming' ? 'Скоро' : 'Завершен'}</span>
+                                    </div>
+                                    <div class="tournament-details">
+                                        <p><i class="fas fa-gamepad"></i> ${t.game}</p>
+                                        <p><i class="fas fa-users"></i> ${t.players}/${t.max_players}</p>
+                                        <p><i class="fas fa-calendar"></i> ${t.start_date || 'Не указано'} - ${t.end_date || 'Не указано'}</p>
+                                        <p><i class="fas fa-coins"></i> ${t.prize_pool || 0} ₽</p>
+                                        <p><i class="fas fa-align-left"></i> ${t.description || 'Нет описания'}</p>
+                                    </div>
+                                    <button class="tournament-btn" onclick="registerForTournament(${t.id})">Записаться</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+                `;
+                updateActiveNav();
+            } catch(e) {
+                console.error(e);
+            }
+        }
+
+        // Загрузка матчей
+        async function loadMatches() {
+            currentTab = 'matches';
+            try {
+                const response = await fetch('/api/matches');
+                const matches = await response.json();
+                
+                const content = document.getElementById('mainContent');
+                content.innerHTML = `
+                    <h2>Матчи по DEADLOCK</h2>
+                    ${matches.length === 0 ? '<div style="text-align:center; padding:3rem;">Нет матчей</div>' : `
+                        <div class="tournaments-grid">
+                            ${matches.map(m => `
+                                <div class="tournament-card">
+                                    <h3>${m.tournament_name}</h3>
+                                    <div class="tournament-details">
+                                        <p><strong>${m.team1}</strong> vs <strong>${m.team2}</strong></p>
+                                        <p>Счет: ${m.score1 !== null ? m.score1 : '?'} : ${m.score2 !== null ? m.score2 : '?'}</p>
+                                        <p><i class="fas fa-calendar"></i> ${m.match_date || 'Не указано'} ${m.match_time || ''}</p>
+                                        <p><i class="fas fa-diagram-project"></i> ${m.round || '1/4 финала'}</p>
+                                        <p><i class="fas fa-gamepad"></i> ${m.best_of || 'BO3'}</p>
+                                    </div>
+                                    <span class="status-badge ${m.status}">${m.status === 'finished' ? 'Завершен' : m.status === 'active' ? 'Идет' : 'Предстоит'}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+                `;
+                updateActiveNav();
+            } catch(e) {
+                console.error(e);
+            }
+        }
+
+        // Загрузка сетки
+        async function loadBracket() {
+            currentTab = 'bracket';
+            try {
+                const response = await fetch('/api/bracket');
+                const bracket = await response.json();
+                
+                const content = document.getElementById('mainContent');
+                content.innerHTML = `
+                    <h2>Сетка турнира</h2>
+                    ${bracket.length === 0 ? '<div style="text-align:center; padding:3rem;">Сетка не создана</div>' : `
+                        <div class="bracket-container">
+                            ${bracket.map(round => `
+                                <div class="bracket-round">
+                                    <h3>${round.name || `Раунд ${round.round}`}</h3>
+                                    ${round.matches.map(m => `
+                                        <div class="bracket-match">
+                                            <div class="bracket-teams">
+                                                <span>${m.team1}</span>
+                                                <span class="bracket-score">${m.score1 !== null ? m.score1 : '?'}</span>
+                                            </div>
+                                            <div class="bracket-teams">
+                                                <span>${m.team2}</span>
+                                                <span class="bracket-score">${m.score2 !== null ? m.score2 : '?'}</span>
+                                            </div>
+                                            <div style="font-size:0.8rem; color:var(--brown-dark); margin-top:0.5rem;">${m.date || ''} ${m.time || ''}</div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+                `;
+                updateActiveNav();
+            } catch(e) {
+                console.error(e);
+            }
+        }
+
+        // Загрузка игроков
+        async function loadPlayers() {
+            currentTab = 'players';
+            try {
+                const response = await fetch('/api/users');
+                const users = await response.json();
+                const players = users.filter(u => u.role !== 'admin');
+                
+                const content = document.getElementById('mainContent');
+                content.innerHTML = `
+                    <h2>Игроки в DEADLOCK</h2>
+                    ${players.length === 0 ? '<div style="text-align:center; padding:3rem;">Нет игроков</div>' : `
+                        <div class="admin-table">
+                            <table>
+                                <thead><tr><th>Игрок</th><th>Команда</th><th>Ранг</th><th>Турниров</th><th>Статус</th></tr></thead>
+                                <tbody>
+                                    ${players.map(p => `
+                                        <tr>
+                                            <td><div style="display:flex; align-items:center; gap:0.5rem;"><img src="${p.avatar}" style="width:30px; height:30px; border-radius:50%;"> ${p.username}</div></td>
+                                            <td>${p.team || '-'}</td>
+                                            <td>${p.rank || 'Новичок'}</td>
+                                            <td>${p.tournaments || 0}</td>
+                                            <td><span class="status-badge ${p.status}">${p.status || 'offline'}</span></td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `}
+                `;
+                updateActiveNav();
+            } catch(e) {
+                console.error(e);
+            }
+        }
+
+        // Показать профиль
+        function showProfile() {
+            currentTab = 'profile';
+            const content = document.getElementById('mainContent');
+            content.innerHTML = `
+                <div class="profile-edit-card">
+                    <div class="avatar-large" onclick="openAvatarModal()">
+                        <img src="${currentUser.avatar || 'https://ui-avatars.com/api/?background=8b6f4c&color=fff&size=150&bold=true&name=' + (currentUser?.username?.charAt(0) || 'U')}">
+                    </div>
+                    <div class="form-group">
+                        <label>Имя пользователя</label>
+                        <input type="text" id="editUsername" value="${currentUser.username}">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="editEmail" value="${currentUser.email}">
+                    </div>
+                    <div class="form-group">
+                        <label>Команда</label>
+                        <input type="text" id="editTeam" value="${currentUser.team || ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>Ранг</label>
+                        <select id="editRank">
+                            <option ${currentUser.rank === 'Новичок' ? 'selected' : ''}>Новичок</option>
+                            <option ${currentUser.rank === 'Серебро' ? 'selected' : ''}>Серебро</option>
+                            <option ${currentUser.rank === 'Золото' ? 'selected' : ''}>Золото</option>
+                            <option ${currentUser.rank === 'Платина' ? 'selected' : ''}>Платина</option>
+                        </select>
+                    </div>
+                    <button class="save-profile-btn" onclick="saveProfile()">Сохранить изменения</button>
+                    <hr style="margin: 1.5rem 0;">
+                    <h3>Смена пароля</h3>
+                    <div class="form-group">
+                        <label>Текущий пароль</label>
+                        <input type="password" id="currentPassword">
+                    </div>
+                    <div class="form-group">
+                        <label>Новый пароль</label>
+                        <input type="password" id="newPassword">
+                    </div>
+                    <div class="form-group">
+                        <label>Подтвердите пароль</label>
+                        <input type="password" id="confirmPassword">
+                    </div>
+                    <button class="save-profile-btn" onclick="changePassword()">Сменить пароль</button>
+                </div>
+            `;
+            updateActiveNav();
+        }
+
+        // Сохранить профиль
+        async function saveProfile() {
+            const username = document.getElementById('editUsername').value;
+            const email = document.getElementById('editEmail').value;
+            const team = document.getElementById('editTeam').value;
+            const rank = document.getElementById('editRank').value;
+            
+            try {
+                const response = await fetch(`/api/users/${currentUser.id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, team, rank, role: currentUser.role, status: currentUser.status })
+                });
+                if (response.ok) {
+                    currentUser.username = username;
+                    currentUser.email = email;
+                    currentUser.team = team;
+                    currentUser.rank = rank;
+                    localStorage.setItem('user', JSON.stringify(currentUser));
+                    alert('Профиль обновлен');
+                    showProfile();
+                }
+            } catch(e) {
+                alert('Ошибка');
+            }
+        }
+
+        // Сменить пароль
+        async function changePassword() {
+            const current = document.getElementById('currentPassword').value;
+            const newPass = document.getElementById('newPassword').value;
+            const confirm = document.getElementById('confirmPassword').value;
+            
+            if (!current || !newPass || !confirm) {
+                alert('Заполните все поля');
+                return;
+            }
+            if (newPass !== confirm) {
+                alert('Пароли не совпадают');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/users/${currentUser.id}/password`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ currentPassword: current, newPassword: newPass })
+                });
+                if (response.ok) {
+                    alert('Пароль изменен');
+                    document.getElementById('currentPassword').value = '';
+                    document.getElementById('newPassword').value = '';
+                    document.getElementById('confirmPassword').value = '';
+                } else {
+                    alert('Неверный текущий пароль');
+                }
+            } catch(e) {
+                alert('Ошибка');
+            }
+        }
+
+        // Админ-панель
+        async function showAdminPanel() {
+            if (currentUser?.role !== 'admin') return;
+            
+            const [tournamentsRes, usersRes, matchesRes, statsRes] = await Promise.all([
+                fetch('/api/tournaments'),
+                fetch('/api/users'),
+                fetch('/api/matches'),
+                fetch('/api/stats')
+            ]);
+            
+            const tournaments = await tournamentsRes.json();
+            const users = await usersRes.json();
+            const matches = await matchesRes.json();
+            const stats = await statsRes.json();
+            
+            const content = document.getElementById('mainContent');
+            content.innerHTML = `
+                <h2>Админ-панель</h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-number">${stats.totalUsers || 0}</div><div>Пользователей</div></div>
+                    <div class="stat-card"><div class="stat-number">${stats.totalTournaments || 0}</div><div>Турниров</div></div>
+                    <div class="stat-card"><div class="stat-number">${stats.totalMatches || 0}</div><div>Матчей</div></div>
+                    <div class="stat-card"><div class="stat-number">${stats.activeTournaments || 0}</div><div>Активных</div></div>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap;">
+                    <button class="add-btn" onclick="showAddTournamentModal()"><i class="fas fa-plus"></i> Добавить турнир</button>
+                    <button class="add-btn" onclick="showAddMatchModal()"><i class="fas fa-plus"></i> Добавить матч</button>
+                    <button class="add-btn" onclick="showAddUserModal()"><i class="fas fa-plus"></i> Добавить пользователя</button>
+                    <button class="add-btn" onclick="showAddRoundModal()"><i class="fas fa-plus"></i> Добавить раунд в сетку</button>
+                </div>
+                
+                <h3>Турниры</h3>
+                <div class="admin-table">
+                    <table>
+                        <thead><tr><th>ID</th><th>Название</th><th>Статус</th><th>Участники</th><th>Действия</th></tr></thead>
+                        <tbody>
+                            ${tournaments.map(t => `
+                                <tr>
+                                    <td>${t.id}</td>
+                                    <td>${t.name}</td>
+                                    <td><span class="status-badge ${t.status}">${t.status}</span></td>
+                                    <td>${t.players}/${t.max_players}</td>
+                                    <td><button class="action-btn" onclick="deleteTournament(${t.id})">Удалить</button></td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <h3 style="margin-top: 2rem;">Пользователи</h3>
+                <div class="admin-table">
+                    <table>
+                        <thead><tr><th>ID</th><th>Имя</th><th>Email</th><th>Роль</th><th>Действия</th></tr></thead>
+                        <tbody>
+                            ${users.map(u => `
+                                <tr>
+                                    <td>${u.id}</td>
+                                    <td>${u.username}</td>
+                                    <td>${u.email}</td>
+                                    <td>${u.role === 'admin' ? 'Админ' : 'Игрок'}</td>
+                                    <td>${u.role !== 'admin' ? `<button class="action-btn" onclick="deleteUser(${u.id})">Удалить</button>` : '-'}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <h3 style="margin-top: 2rem;">Матчи</h3>
+                <div class="admin-table">
+                    <table>
+                        <thead><tr><th>ID</th><th>Турнир</th><th>Команды</th><th>Статус</th><th>Действия</th></tr></thead>
+                        <tbody>
+                            ${matches.map(m => `
+                                <tr>
+                                    <td>${m.id}</td>
+                                    <td>${m.tournament_name}</td>
+                                    <td>${m.team1} vs ${m.team2}</td>
+                                    <td><span class="status-badge ${m.status}">${m.status}</span></td>
+                                    <td><button class="action-btn" onclick="deleteMatch(${m.id})">Удалить</button></td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        // Модальные окна для админа
+        function showAddTournamentModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <h3>Добавить турнир</h3>
+                    <div class="form-group"><label>Название</label><input type="text" id="tournamentName"></div>
+                    <div class="form-group"><label>Макс. участников</label><input type="number" id="tournamentMaxPlayers" value="32"></div>
+                    <div class="form-group"><label>Дата начала</label><input type="date" id="tournamentStartDate"></div>
+                    <div class="form-group"><label>Дата окончания</label><input type="date" id="tournamentEndDate"></div>
+                    <div class="form-group"><label>Призовой фонд</label><input type="number" id="tournamentPrize"></div>
+                    <div class="form-group"><label>Описание</label><textarea id="tournamentDesc" rows="3"></textarea></div>
+                    <div class="modal-buttons">
+                        <button onclick="addTournament()">Добавить</button>
+                        <button onclick="closeModal(this)">Отмена</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        async function addTournament() {
+            const name = document.getElementById('tournamentName').value;
+            const maxPlayers = document.getElementById('tournamentMaxPlayers').value;
+            const startDate = document.getElementById('tournamentStartDate').value;
+            const endDate = document.getElementById('tournamentEndDate').value;
+            const prizePool = document.getElementById('tournamentPrize').value;
+            const description = document.getElementById('tournamentDesc').value;
+            
+            if (!name) {
+                alert('Введите название турнира');
+                return;
+            }
+            
+            await fetch('/api/tournaments', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, maxPlayers, startDate, endDate, prizePool, description })
+            });
+            closeModal(document.querySelector('.modal'));
+            showAdminPanel();
+            loadTournaments();
+        }
+
+        async function deleteTournament(id) {
+            if (confirm('Удалить турнир?')) {
+                await fetch(`/api/tournaments/${id}`, { method: 'DELETE' });
+                showAdminPanel();
+                loadTournaments();
+            }
+        }
+
+        function showAddMatchModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <h3>Добавить матч</h3>
+                    <div class="form-group"><label>Турнир</label><input type="text" id="matchTournament"></div>
+                    <div class="form-group"><label>Команда 1</label><input type="text" id="matchTeam1"></div>
+                    <div class="form-group"><label>Команда 2</label><input type="text" id="matchTeam2"></div>
+                    <div class="form-group"><label>Раунд</label><input type="text" id="matchRound" value="1/4 финала"></div>
+                    <div class="form-group"><label>Дата</label><input type="date" id="matchDate"></div>
+                    <div class="form-group"><label>Время</label><input type="time" id="matchTime"></div>
+                    <div class="form-group"><label>Формат</label><select id="matchBestOf"><option>BO1</option><option>BO3</option><option>BO5</option></select></div>
+                    <div class="modal-buttons">
+                        <button onclick="addMatch()">Добавить</button>
+                        <button onclick="closeModal(this)">Отмена</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        async function addMatch() {
+            const tournamentName = document.getElementById('matchTournament').value;
+            const team1 = document.getElementById('matchTeam1').value;
+            const team2 = document.getElementById('matchTeam2').value;
+            const round = document.getElementById('matchRound').value;
+            const matchDate = document.getElementById('matchDate').value;
+            const matchTime = document.getElementById('matchTime').value;
+            const bestOf = document.getElementById('matchBestOf').value;
+            
+            await fetch('/api/matches', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ tournamentName, team1, team2, round, matchDate, matchTime, bestOf, status: 'upcoming' })
+            });
+            closeModal(document.querySelector('.modal'));
+            showAdminPanel();
+            loadMatches();
+        }
+
+        async function deleteMatch(id) {
+            if (confirm('Удалить матч?')) {
+                await fetch(`/api/matches/${id}`, { method: 'DELETE' });
+                showAdminPanel();
+                loadMatches();
+            }
+        }
+
+        function showAddUserModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <h3>Добавить пользователя</h3>
+                    <div class="form-group"><label>Имя</label><input type="text" id="newUsername"></div>
+                    <div class="form-group"><label>Email</label><input type="email" id="newEmail"></div>
+                    <div class="form-group"><label>Пароль</label><input type="password" id="newPassword"></div>
+                    <div class="modal-buttons">
+                        <button onclick="addUser()">Добавить</button>
+                        <button onclick="closeModal(this)">Отмена</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        async function addUser() {
+            const username = document.getElementById('newUsername').value;
+            const email = document.getElementById('newEmail').value;
+            const password = document.getElementById('newPassword').value;
+            
+            await fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, email, password })
+            });
+            closeModal(document.querySelector('.modal'));
+            showAdminPanel();
+        }
+
+        async function deleteUser(id) {
+            if (confirm('Удалить пользователя?')) {
+                await fetch(`/api/users/${id}`, { method: 'DELETE' });
+                showAdminPanel();
+                loadPlayers();
+            }
+        }
+
+        function showAddRoundModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <h3>Добавить раунд в сетку</h3>
+                    <div class="form-group"><label>Номер раунда</label><input type="number" id="roundNumber"></div>
+                    <div class="form-group"><label>Название раунда</label><input type="text" id="roundName"></div>
+                    <div class="modal-buttons">
+                        <button onclick="addRound()">Добавить</button>
+                        <button onclick="closeModal(this)">Отмена</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        async function addRound() {
+            const roundNumber = document.getElementById('roundNumber').value;
+            const roundName = document.getElementById('roundName').value;
+            
+            await fetch('/api/bracket', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ roundNumber, roundName, team1: 'TBD', team2: 'TBD' })
+            });
+            closeModal(document.querySelector('.modal'));
+            showAdminPanel();
+            loadBracket();
+        }
+
+        function closeModal(btn) {
+            btn.closest('.modal').remove();
+        }
+
+        function updateActiveNav() {
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+        }
+
+        function loadDashboard() {
+            if (currentUser?.role === 'admin') {
+                showAdminPanel();
+            } else {
+                loadTournaments();
+            }
+        }
+
+        function registerForTournament(id) {
+            alert('Вы записаны на турнир!');
+        }
+
+        function openAvatarModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <h3>Сменить аватар</h3>
+                    <div class="form-group"><label>Ссылка на изображение</label><input type="text" id="avatarUrl" placeholder="https://..."></div>
+                    <div class="form-group"><label>Или загрузите файл</label><input type="file" id="avatarFile" accept="image/*"></div>
+                    <div class="modal-buttons">
+                        <button onclick="updateAvatar()">Сохранить</button>
+                        <button onclick="closeModal(this)">Отмена</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            const fileInput = document.getElementById('avatarFile');
+            fileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        document.getElementById('avatarUrl').value = event.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        async function updateAvatar() {
+            const url = document.getElementById('avatarUrl').value;
+            if (url) {
+                currentUser.avatar = url;
+                await fetch(`/api/users/${currentUser.id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ...currentUser, avatar: url })
+                });
+                localStorage.setItem('user', JSON.stringify(currentUser));
+                closeModal(document.querySelector('.modal'));
+                showProfile();
+                showMainApp();
+            }
+        }
+
+        // Функции входа/выхода
+        async function login() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            const response = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            
+            if (response.ok) {
+                const data = await response.json();
+                token = data.token;
+                currentUser = data.user;
+                localStorage.setItem('token', token);
+                localStorage.setItem('user', JSON.stringify(currentUser));
+                showMainApp();
+            } else {
+                alert('Неверное имя пользователя или пароль');
+            }
+        }
+
+        async function register() {
+            const username = document.getElementById('regUsername').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const confirm = document.getElementById('regConfirmPassword').value;
+            
+            if (password !== confirm) {
+                alert('Пароли не совпадают');
+                return;
+            }
+            
+            const response = await fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, email, password })
+            });
+            
+            if (response.ok) {
+                alert('Регистрация успешна! Теперь войдите');
+                switchTab('login');
+            } else {
+                alert('Пользователь уже существует');
+            }
+        }
+
+        async function socialLogin(provider) {
+            const socialId = provider + '_' + Math.random().toString(36).substr(2, 9);
+            const username = provider.charAt(0).toUpperCase() + provider.slice(1) + '_' + Math.floor(Math.random() * 1000);
+            const email = username.toLowerCase() + '@' + provider + '.com';
+            const avatars = {
+                google: 'https://ui-avatars.com/api/?background=4285f4&color=fff&size=120&bold=true&name=G',
+                discord: 'https://ui-avatars.com/api/?background=5865f2&color=fff&size=120&bold=true&name=D',
+                steam: 'https://ui-avatars.com/api/?background=171a21&color=fff&size=120&bold=true&name=S'
+            };
+            
+            const response = await fetch('/api/social-login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ provider, socialId, username, email, avatar: avatars[provider] })
+            });
+            
+            if (response.ok) {
+                const data = await response.json();
+                token = data.token;
+                currentUser = data.user;
+                localStorage.setItem('token', token);
+                localStorage.setItem('user', JSON.stringify(currentUser));
+                showMainApp();
+            }
+        }
+
+        async function guestLogin() {
+            const response = await fetch('/api/guest-login', { method: 'POST' });
+            const data = await response.json();
+            token = data.token;
+            currentUser = data.user;
+            localStorage.setItem('token', token);
+            localStorage.setItem('user', JSON.stringify(currentUser));
+            showMainApp();
+        }
+
+        function adminFill() {
+            document.getElementById('loginUsername').value = 'admin';
+            document.getElementById('loginPassword').value = 'admin';
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            currentUser = null;
+            token = null;
+            showLoginPage();
+        }
+
+        function switchTab(tab) {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const tabs = document.querySelectorAll('.auth-tab');
+            
+            if (tab === 'login') {
+                loginForm.classList.add('active');
+                registerForm.classList.remove('active');
+                tabs[0].classList.add('active');
+                tabs[1].classList.remove('active');
+            } else {
+                loginForm.classList.remove('active');
+                registerForm.classList.add('active');
+                tabs[0].classList.remove('active');
+                tabs[1].classList.add('active');
+            }
+        }
+
+        // Запуск
+        init();
+    </script>
+</body>
+</html>
